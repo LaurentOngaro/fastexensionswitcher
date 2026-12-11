@@ -26,7 +26,7 @@ The first version of the extension is implemented, documented and validated. The
   - the "reload window" remedy was removed: VS Code caches the storage scopes in the main process, so only an application restart applies the change. The setting `autoReload` is renamed `autoRestart`;
   - the Extension Development Host could die at startup because it shared the `--user-data-dir` of the running VS Code. The default launch configuration now isolates it in `.dev/`, and the `watch` task no longer deletes `out/`;
   - the relaunch helper now waits for the current process to exit, so two VS Code instances can never run at the same time.
-- [ ] **Tag `v0.1.1`** to publish the bugfixes on the VS Code Marketplace and Open VSX.
+- [x] **Tag `v0.1.1`** published: the bugfixes are on Open VSX and on the GitHub Release, and the VS Code Marketplace indexes them with its usual delay.
 - [x] **Changelog aligned with the release workflow**: the heading format is `## <version>` (AIFlowBridge convention), because the `awk` of the release workflow does not match the bracketed Keep a Changelog syntax. Recorded in `BRAIN.md`, since it is a release constraint and not a cosmetic choice.
 
 ## To do
