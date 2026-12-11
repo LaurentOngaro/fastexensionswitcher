@@ -100,7 +100,18 @@ It is preserved when the payload is rewritten, otherwise VS Code would no longer
 | Restart the application, not only the window | A window reload does not necessarily re-read the storage scopes                                   |
 | No runtime dependency                        | The extension ships nothing but its own code                                                      |
 
-## 8. Environments
+## 8. Publication
+
+The publication follows the same pipeline as AIFlowBridge:
+
+- the `Release` workflow (`.github/workflows/release.yml`) is triggered by a `v*.*.*` tag;
+- it builds the VSIX with `npm run package`, publishes to the VS Code Marketplace with `VSCE_PAT`, publishes to Open VSX with `OVSX_PAT`, then attaches the VSIX to the GitHub Release;
+- both publishers use `--skip-duplicate`, and a manual dispatch on an existing tag rebuilds only the missing artifacts;
+- the repository variables `PUBLISH_VSCODE_MARKETPLACE` and `PUBLISH_OPEN_VSCODE` can disable a store without touching the workflow.
+
+The two tokens live as GitHub Actions secrets and are **write-only**: GitHub never returns their value. They were copied from the AIFlowBridge repository through a one-shot workflow, because both extensions share the same `LaurentOngaro` publisher. The temporary workflow and the temporary GitHub token used for the copy were removed right after.
+
+## 9. Environments
 
 - Development machine: Windows 11, VS Code 1.149.0 stable, Node.js 26.14.0 for the tooling, Node.js 24.22.3 for the extension host.
 - The user runs many VS Code profiles (Odin, Unity, UE/UEFN, C++/Python, Lua, JavaScript, Godot, ...). The per-profile storage is a first-class concern, not an edge case.

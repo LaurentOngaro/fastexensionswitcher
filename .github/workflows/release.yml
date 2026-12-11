@@ -1,0 +1,94 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  # Manual re-run of a release for an existing tag. The tag is never moved:
+  # a version that is already on the stores keeps its published content, and
+  # the workflow only rebuilds the missing artifacts and re-attaches them to
+  # the same GitHub Release (`--skip-duplicate` on both publishers).
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to release (e.g. v0.1.0)'
+        required: true
+        type: string
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: publish-${{ inputs.tag || github.ref_name }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - run: rm -rf dist && mkdir -p dist && npm run package
+
+      - name: Locate VSIX
+        id: vsix
+        shell: bash
+        run: |
+          shopt -s nullglob
+          files=(dist/*.vsix)
+          if [ "${#files[@]}" -ne 1 ]; then
+            echo "Expected exactly one VSIX in dist, found ${#files[@]}" >&2
+            printf '%s\n' "${files[@]}" >&2
+            exit 1
+          fi
+          echo "path=${files[0]}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish to VS Code Marketplace
+        if: ${{ vars.PUBLISH_VSCODE_MARKETPLACE != 'false' }}
+        run: npm exec -- vsce publish --packagePath "${{ steps.vsix.outputs.path }}" --skip-duplicate
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+
+      - name: Publish to Open VSX
+        if: ${{ vars.PUBLISH_OPEN_VSCODE != 'false' }}
+        run: npm exec -- ovsx publish --skip-duplicate "${{ steps.vsix.outputs.path }}"
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+
+      - name: Extract release notes from CHANGELOG
+        id: changelog
+        shell: bash
+        run: |
+          VERSION="${{ inputs.tag || github.ref_name }}"
+          VERSION="${VERSION#v}"
+          # Extract the section for this version: from "## VERSION" to
+          # the next "## " heading (or EOF).
+          BODY="$(awk -v ver="$VERSION" '
+            $0 ~ /^## / && found { exit }
+            $0 ~ /^## / && $2 == ver { found=1; next }
+            found { print }
+          ' CHANGELOG.md)"
+          printf 'body<<RELEASE_EOF\n%s\nRELEASE_EOF\n' "$BODY" >> "$GITHUB_OUTPUT"
+
+      - name: Attach VSIX to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          files: ${{ steps.vsix.outputs.path }}
+          fail_on_unmatched_files: true
+          body: ${{ steps.changelog.outputs.body }}
+
+      - name: Show release info
+        run: |
+          echo "Released ${{ inputs.tag || github.ref_name }}"

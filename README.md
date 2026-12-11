@@ -1,5 +1,9 @@
 # Fast Extension Switcher
 
+[![VS Code Marketplace](https://img.shields.io/badge/VS%20Code%20Marketplace-LaurentOngaro.fastexensionswitcher-blue)](https://marketplace.visualstudio.com/items?itemName=LaurentOngaro.fastexensionswitcher)
+[![Open VSX](https://img.shields.io/badge/Open%20VSX-LaurentOngaro.fastexensionswitcher-blue)](https://open-vsx.org/extension/LaurentOngaro/fastexensionswitcher)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+
 Disable and reactivate the heavy VS Code AI extensions in one click, and keep VS Code startup light.
 
 GitHub Copilot, Google Antigravity, Kilo Code and Mistral Vibe are heavy extensions: each one adds a language server, a chat participant, an agent runtime and background processes.

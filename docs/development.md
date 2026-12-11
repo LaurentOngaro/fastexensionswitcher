@@ -78,15 +78,57 @@ The script computes the pixels by hand and encodes the PNG with the `zlib` modul
 
 ## Publish
 
+The release is automated by the `Release` workflow (`.github/workflows/release.yml`). It is triggered by a version tag and publishes the extension to both stores, then attaches the VSIX to the GitHub Release.
+
 ```bash
-# Publish to the VS Code Marketplace (requires a Personal Access Token)
+# 1. Bump the version in package.json, update CHANGELOG.md
+npm run validate
+
+# 2. Tag and push: the workflow does the rest
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The workflow performs, in order:
+
+1. `npm ci` and `npm run package` (which chains `validate`, then `vsce package`);
+2. the publication to the VS Code Marketplace with the `VSCE_PAT` secret;
+3. the publication to Open VSX with the `OVSX_PAT` secret;
+4. the extraction of the release notes from `CHANGELOG.md` and the attachment of the VSIX to the GitHub Release.
+
+Both publishers run with `--skip-duplicate`, so a re-run never overwrites an already published version.
+
+A manual re-run is available for an existing tag: `Actions > Release > Run workflow`, with the tag to release. The tag is never moved, the workflow only rebuilds the missing artifacts and re-attaches them to the same GitHub Release.
+
+Two repository variables can disable a store without touching the workflow:
+
+| Variable                     | Effect when set to `false`         |
+| ---------------------------- | ---------------------------------- |
+| `PUBLISH_VSCODE_MARKETPLACE` | The VS Code Marketplace is skipped |
+| `PUBLISH_OPEN_VSCODE`        | Open VSX is skipped                |
+
+### Credentials
+
+The two personal access tokens are stored as GitHub Actions secrets, `VSCE_PAT` for the VS Code Marketplace and `OVSX_PAT` for Open VSX. They are write-only: GitHub never returns their value, so they cannot be copied by hand.
+
+Both tokens belong to the `LaurentOngaro` publisher, the same one as AIFlowBridge, so a single token pair covers both extensions. A revoked token breaks both publications.
+
+To install them in a fresh clone of the repository:
+
+```bash
+gh secret set VSCE_PAT --repo LaurentOngaro/fastexensionswitcher
+gh secret set OVSX_PAT --repo LaurentOngaro/fastexensionswitcher
+```
+
+### Local publication
+
+For a local build without the CI, the `publish:vscode` and `publish:openvsx` scripts read the same environment variables:
+
+```bash
+export VSCE_PAT=<token>
+export OVSX_PAT=<token>
 npm run publish:vscode
-
-# Publish only to Open VSX (Cursor, Windsurf, VSCodium, code-server)
 npm run publish:openvsx
-
-# Publish to both stores
-npm run publish:all
 ```
 
 ## Privacy and security
