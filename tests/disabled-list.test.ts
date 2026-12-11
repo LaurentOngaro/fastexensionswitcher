@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  addDisabled,
-  applyDisabledSet,
-  isDisabled,
-  parseDisabledList,
-  removeDisabled,
-  sameDisabledList,
-  serializeDisabledList
-} from '../src/fastexensionswitcher/disabled-list';
+import { addDisabled, applyDisabledSet, isDisabled, parseDisabledList, removeDisabled, sameDisabledList, serializeDisabledList } from '../src/fastexensionswitcher/disabled-list';
 
 describe('parseDisabledList', () => {
   it('returns an empty list for an empty payload', () => {

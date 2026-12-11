@@ -24,7 +24,7 @@ export class ExtensionSwitcherService {
 
   constructor(
     private readonly context: vscode.ExtensionContext,
-    private readonly targets: readonly Target[]
+    private readonly targets: readonly Target[],
   ) {
     this.store = new RememberedStateStore(context.globalState);
   }
@@ -213,7 +213,11 @@ export class ExtensionSwitcherService {
     }
     try {
       const current = storage.readDisabledExtensions();
-      const managed = applyDisabledSet(current, this.targets.map((target) => target.id), []);
+      const managed = applyDisabledSet(
+        current,
+        this.targets.map((target) => target.id),
+        [],
+      );
       const changed = !sameDisabledList(current, managed);
       if (changed) {
         storage.writeDisabledExtensions(managed);

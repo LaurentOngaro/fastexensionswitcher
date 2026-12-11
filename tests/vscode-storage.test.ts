@@ -83,10 +83,7 @@ describe.skipIf(!sqliteAvailable)('VscodeStorage', () => {
   it('writes and reads back the disabled extensions', () => {
     const storage = VscodeStorage.open(dbPath);
     storage.writeDisabledExtensions([{ id: 'GitHub.copilot' }, { id: 'kilocode.kilo-code', uuid: 'u' }]);
-    expect(storage.readDisabledExtensions()).toEqual([
-      { id: 'GitHub.copilot' },
-      { id: 'kilocode.kilo-code', uuid: 'u' },
-    ]);
+    expect(storage.readDisabledExtensions()).toEqual([{ id: 'GitHub.copilot' }, { id: 'kilocode.kilo-code', uuid: 'u' }]);
     storage.close();
   });
 

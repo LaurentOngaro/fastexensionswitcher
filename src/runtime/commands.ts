@@ -14,7 +14,7 @@ export function registerCommands(service: ExtensionSwitcherService, refreshStatu
     vscode.commands.registerCommand('fastExtensionSwitcher.open', async () => {
       await showSwitcher(service);
       refreshStatus();
-    })
+    }),
   );
 
   disposables.push(
@@ -37,7 +37,7 @@ export function registerCommands(service: ExtensionSwitcherService, refreshStatu
       } else {
         await promptForRestart(service);
       }
-    })
+    }),
   );
 
   disposables.push(
@@ -58,19 +58,19 @@ export function registerCommands(service: ExtensionSwitcherService, refreshStatu
       } else {
         await promptForRestart(service);
       }
-    })
+    }),
   );
 
   disposables.push(
     vscode.commands.registerCommand('fastExtensionSwitcher.showStatus', async () => {
       await showStatus(service);
-    })
+    }),
   );
 
   disposables.push(
     vscode.commands.registerCommand('fastExtensionSwitcher.restart', async () => {
       await restartVsCode();
-    })
+    }),
   );
 
   disposables.push(
@@ -82,13 +82,13 @@ export function registerCommands(service: ExtensionSwitcherService, refreshStatu
         return;
       }
       void vscode.window.showWarningMessage(`Fast Extension Switcher: ${result.summary}.`);
-    })
+    }),
   );
 
   disposables.push(
     vscode.commands.registerCommand('fastExtensionSwitcher.showLogs', () => {
       logger.show();
-    })
+    }),
   );
 
   return disposables;
@@ -99,9 +99,7 @@ async function warnIfStorageUnavailable(service: ExtensionSwitcherService): Prom
   if (service.getSnapshot().storageAvailable) {
     return;
   }
-  void vscode.window.showErrorMessage(
-    'Fast Extension Switcher: the VS Code profile storage is not available, so the change was remembered but could not be applied.'
-  );
+  void vscode.window.showErrorMessage('Fast Extension Switcher: the VS Code profile storage is not available, so the change was remembered but could not be applied.');
 }
 
 /** Asks the user which target must be toggled. */
@@ -133,7 +131,7 @@ async function pickPreset() {
       title: 'Fast Extension Switcher - Presets',
       placeHolder: 'Select the preset to apply',
       matchOnDescription: true,
-    }
+    },
   );
   return picked ? PRESETS.find((preset) => preset.id === picked.presetId) : undefined;
 }
@@ -147,9 +145,7 @@ async function showStatus(service: ExtensionSwitcherService): Promise<void> {
     return `${status.target.label} (${status.target.id}): ${state} - ${applied}`;
   });
 
-  const storageNote = snapshot.storageAvailable
-    ? 'VS Code profile storage: available'
-    : 'VS Code profile storage: unavailable, the changes cannot be persisted';
+  const storageNote = snapshot.storageAvailable ? 'VS Code profile storage: available' : 'VS Code profile storage: unavailable, the changes cannot be persisted';
 
   void vscode.window.showInformationMessage(`Fast Extension Switcher\n${lines.join('\n')}\n${storageNote}`, {
     modal: true,

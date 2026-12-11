@@ -16,13 +16,13 @@ import { logger } from '../logger';
 /** Helper script executed by Node in a detached process. */
 const HELPER_SCRIPT = [
   "const { spawn } = require('node:child_process');",
-  "const delay = Number(process.argv[1] || 3000);",
-  "const bin = process.argv[2];",
-  "const args = process.argv.slice(3);",
+  'const delay = Number(process.argv[1] || 3000);',
+  'const bin = process.argv[2];',
+  'const args = process.argv.slice(3);',
   'setTimeout(() => {',
   "  const child = spawn(bin, args, { detached: true, stdio: 'ignore' });",
   '  child.unref();',
-  '}, delay);'
+  '}, delay);',
 ].join('\n');
 
 /** Locates the VS Code CLI shipped with the running instance. */
@@ -88,10 +88,7 @@ export async function restartVsCode(): Promise<void> {
   const scheduled = scheduleRelaunch();
   if (!scheduled) {
     const manual = 'Restart manually';
-    const choice = await vscode.window.showErrorMessage(
-      'VS Code could not be restarted automatically. Please close and reopen VS Code to apply the changes.',
-      manual
-    );
+    const choice = await vscode.window.showErrorMessage('VS Code could not be restarted automatically. Please close and reopen VS Code to apply the changes.', manual);
     if (choice === manual) {
       await vscode.commands.executeCommand('workbench.action.quit');
     }
@@ -99,10 +96,7 @@ export async function restartVsCode(): Promise<void> {
   }
 
   const quit = 'Quit now';
-  const choice = await vscode.window.showInformationMessage(
-    'VS Code will restart in a few seconds to apply the pending changes.',
-    quit
-  );
+  const choice = await vscode.window.showInformationMessage('VS Code will restart in a few seconds to apply the pending changes.', quit);
   if (choice === quit) {
     await vscode.commands.executeCommand('workbench.action.quit');
   }

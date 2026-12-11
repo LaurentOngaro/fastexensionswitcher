@@ -25,7 +25,7 @@ The first version of the extension is implemented, documented and validated. The
 - [ ] **Check the restart helper**: confirm that the detached Node process relaunches VS Code on the same folder.
 - [ ] **Check the reconciliation**: disable a target from the Extensions view, restart, and confirm the extension re-applies the remembered state.
 - [ ] **Verify the multi-profile behaviour**: switch profile and confirm that each profile keeps its own state.
-- [ ] **Package and publish**: bump the version, write the changelog entry, and publish to the Marketplace and to Open VSX.
+- [ ] **Package and publish**: the GitHub repository is published (public, `LaurentOngaro/fastexensionswitcher`); the Marketplace and Open VSX publication still requires a Personal Access Token from Azure DevOps.
 
 ## Blockers
 

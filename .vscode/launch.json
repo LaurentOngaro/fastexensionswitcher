@@ -5,27 +5,16 @@
       "name": "Run Extension (Current VS Code)",
       "type": "extensionHost",
       "request": "launch",
-      "args": [
-        "--extensionDevelopmentPath=${workspaceFolder}",
-        "${workspaceFolder}"
-      ],
-      "outFiles": [
-        "${workspaceFolder}/out/**/*.js"
-      ],
+      "args": ["--extensionDevelopmentPath=${workspaceFolder}", "${workspaceFolder}"],
+      "outFiles": ["${workspaceFolder}/out/**/*.js"],
       "preLaunchTask": "npm: watch"
     },
     {
       "name": "Run Extension (Current VS Code, Profile Prompt)",
       "type": "extensionHost",
       "request": "launch",
-      "args": [
-        "--profile=${input:debugProfileName}",
-        "--extensionDevelopmentPath=${workspaceFolder}",
-        "${workspaceFolder}"
-      ],
-      "outFiles": [
-        "${workspaceFolder}/out/**/*.js"
-      ],
+      "args": ["--profile=${input:debugProfileName}", "--extensionDevelopmentPath=${workspaceFolder}", "${workspaceFolder}"],
+      "outFiles": ["${workspaceFolder}/out/**/*.js"],
       "preLaunchTask": "npm: watch"
     }
   ],

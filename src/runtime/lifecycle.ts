@@ -45,13 +45,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       }
       logger.setLevel(toVscodeLogLevel(getLogLevel()));
       refreshStatus();
-    })
+    }),
   );
 
   context.subscriptions.push(
     vscode.extensions.onDidChange(() => {
       refreshStatus();
-    })
+    }),
   );
 
   logger.info(`Fast Extension Switcher is active with ${service.getTargets().length} managed extensions.`);

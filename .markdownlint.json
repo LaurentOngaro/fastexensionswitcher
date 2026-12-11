@@ -21,14 +21,7 @@
   },
   "MD010": {
     "code_blocks": true,
-    "ignore_code_languages": [
-      "odin",
-      "gdscript",
-      "makefile",
-      "make",
-      "go",
-      "tsv"
-    ],
+    "ignore_code_languages": ["odin", "gdscript", "makefile", "make", "go", "tsv"],
     "spaces_per_tab": 2
   },
   "MD011": true,

@@ -18,9 +18,5 @@
       "source.fixAll.markdownlint": "explicit"
     }
   },
-  "cSpell.words": [
-    "fastexensionswitcher",
-    "antigravity",
-    "kilocode"
-  ]
+  "cSpell.words": ["fastexensionswitcher", "antigravity", "kilocode"]
 }

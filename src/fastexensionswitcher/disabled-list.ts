@@ -98,11 +98,7 @@ export function sameDisabledList(left: readonly ExtensionIdentifier[], right: re
  * are left untouched, so a manual change made from the Extensions view on
  * another extension survives.
  */
-export function applyDisabledSet(
-  list: readonly ExtensionIdentifier[],
-  managedIds: readonly TargetId[],
-  disabled: readonly TargetId[]
-): ExtensionIdentifier[] {
+export function applyDisabledSet(list: readonly ExtensionIdentifier[], managedIds: readonly TargetId[], disabled: readonly TargetId[]): ExtensionIdentifier[] {
   let result: ExtensionIdentifier[] = [];
   for (const entry of list) {
     if (!managedIds.some((id) => isSameId(id, entry.id))) {

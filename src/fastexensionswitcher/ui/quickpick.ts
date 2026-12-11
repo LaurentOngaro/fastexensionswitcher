@@ -111,11 +111,7 @@ export async function promptForRestart(service: ExtensionSwitcherService): Promi
 
   const reload = 'Reload window';
   const restart = 'Restart VS Code';
-  const choice = await vscode.window.showWarningMessage(
-    'The extension state changed. Restart VS Code to apply it and start with a lighter window.',
-    reload,
-    restart
-  );
+  const choice = await vscode.window.showWarningMessage('The extension state changed. Restart VS Code to apply it and start with a lighter window.', reload, restart);
 
   if (choice === reload) {
     await vscode.commands.executeCommand('workbench.action.reloadWindow');

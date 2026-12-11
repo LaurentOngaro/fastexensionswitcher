@@ -15,10 +15,7 @@
       "label": "Package VSIX",
       "type": "shell",
       "command": "npm",
-      "args": [
-        "run",
-        "package"
-      ],
+      "args": ["run", "package"],
       "group": "build",
       "presentation": {
         "reveal": "always",

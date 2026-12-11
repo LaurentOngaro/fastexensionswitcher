@@ -63,7 +63,7 @@ export function isSqliteAvailable(): boolean {
 export class StorageAccessError extends Error {
   constructor(
     message: string,
-    readonly cause?: unknown
+    readonly cause?: unknown,
   ) {
     super(message);
     this.name = 'StorageAccessError';
@@ -102,7 +102,7 @@ export function resolveStateDatabasePath(globalStorageUri: string | undefined, s
 export class VscodeStorage {
   private constructor(
     private readonly dbPath: string,
-    private readonly db: SqliteDatabase
+    private readonly db: SqliteDatabase,
   ) {}
 
   /**
@@ -153,9 +153,7 @@ export class VscodeStorage {
   /** Writes a raw storage value. */
   writeRaw(key: string, value: string): void {
     try {
-      this.db
-        .prepare(`INSERT INTO ${ITEM_TABLE} (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value`)
-        .run(key, value);
+      this.db.prepare(`INSERT INTO ${ITEM_TABLE} (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value`).run(key, value);
     } catch (error) {
       throw new StorageAccessError(`Unable to write "${key}" into ${this.dbPath}`, error);
     }

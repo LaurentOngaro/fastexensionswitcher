@@ -37,7 +37,7 @@ export class ThemeColor {
 export class Uri {
   private constructor(
     readonly scheme: string,
-    readonly fsPath: string
+    readonly fsPath: string,
   ) {}
 
   static file(fsPath: string): Uri {
