@@ -2,9 +2,11 @@
 
 > Part of the [Fast Extension Switcher documentation](../README.md).
 
-## The change is not applied after a reload
+## The change is not applied
 
-VS Code caches its storage scopes, and the behaviour of a window reload depends on the version. The reliable option is the full restart:
+VS Code reads its extension enablement state when the application starts, and caches it in the main process afterwards. **A window reload is not enough**: the main process keeps serving the old value to the reloaded renderer.
+
+The reliable option is the restart of the application:
 
 1. run `Fast Extension Switcher: Restart VS Code to apply the pending changes`;
 2. or close VS Code and open it again.
@@ -13,10 +15,18 @@ The status bar entry keeps an orange background as long as a change is pending.
 
 ## The status bar entry shows a warning
 
-An orange background means the remembered state and the state persisted by VS Code disagree.
-The extension re-applies the remembered state at the next launch, and the warning disappears once the restart happened.
+An orange background means the running window still contradicts the remembered state: a restart of the application is required.
 
-If it persists after a restart, the `state.vscdb` file could not be written. Check the output channel.
+The warning disappears once the restart happened. If it persists after a restart, the `state.vscdb` file could not be written. Check the output channel.
+
+## The Extension Development Host closes immediately
+
+The development host must not share the `--user-data-dir` of the running VS Code: both processes would open the same `state.vscdb` and fight over its lock, and the development host can die at startup.
+
+Use the `Run Extension (Isolated Profile)` launch configuration, the default one.
+It points `--user-data-dir` to the `.dev/` folder of the project, so the development host never touches your real profile.
+
+The `watch` task must not delete the compiled output either, otherwise the development host can start before `out/extension.js` exists.
 
 ## "The VS Code storage file was not found"
 

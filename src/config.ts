@@ -30,9 +30,14 @@ export function isEnforceAtStartupEnabled(): boolean {
   return getConfig().get<boolean>('enforceAtStartup', true);
 }
 
-/** `true` when the window must be reloaded automatically after a change. */
-export function isAutoReloadEnabled(): boolean {
-  return getConfig().get<boolean>('autoReload', false);
+/**
+ * `true` when the application must be restarted automatically after a change.
+ *
+ * A window reload is not enough: VS Code caches its storage scopes in the main
+ * process and only reads the extension enablement state at startup.
+ */
+export function isAutoRestartEnabled(): boolean {
+  return getConfig().get<boolean>('autoRestart', false);
 }
 
 /** `true` when the status bar entry must be displayed. */

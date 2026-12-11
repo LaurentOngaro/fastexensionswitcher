@@ -2,7 +2,7 @@
   "name": "fastexensionswitcher",
   "displayName": "Fast Extension Switcher - disable/reactivate Copilot, Antigravity, Kilo Code and Vibe in one click",
   "description": "Disable and reactivate the heavy VS Code AI extensions (GitHub Copilot, Google Antigravity, Kilo Code, Mistral Vibe) from a single command. The state is applied to the active profile, remembered across restarts and reconciled at launch, so VS Code starts light.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "galleryBanner": {
     "color": "#0f172a",
     "theme": "dark"
@@ -100,11 +100,11 @@
           "scope": "application",
           "markdownDescription": "Re-apply the remembered state when VS Code starts. An extension disabled from the Extensions view is disabled again on the next launch."
         },
-        "fastExtensionSwitcher.autoReload": {
+        "fastExtensionSwitcher.autoRestart": {
           "type": "boolean",
           "default": false,
           "scope": "application",
-          "markdownDescription": "Reload the VS Code window automatically after a state change, instead of asking."
+          "markdownDescription": "Restart VS Code automatically after a state change, instead of asking. A window reload is not enough: VS Code only reads its extension state at startup."
         },
         "fastExtensionSwitcher.showStatusBarItem": {
           "type": "boolean",
@@ -139,7 +139,7 @@
     "prepare": "node _helpers/scripts/install-hooks.js",
     "clean": "node -e \"require('node:fs').rmSync('out', { recursive: true, force: true })\"",
     "compile": "npm run clean && tsc -p ./",
-    "watch": "npm run clean && tsc -watch -p ./",
+    "watch": "tsc -watch -p ./",
     "validate": "npm run compile && npm test && npm run typecheck:tests",
     "package": "npm run validate && vsce package -o dist/",
     "publish:vscode": "npm run validate && vsce publish",

@@ -54,10 +54,10 @@ export function buildItems(snapshot: StateSnapshot): TargetQuickPickItem[] {
 /** Builds the detail line of a target row. */
 export function describeStatus(status: TargetStatus): string {
   const parts: string[] = [];
-  parts.push(status.runtimeActive ? 'loaded in this window' : 'not loaded');
+  parts.push(status.runtimeActive ? 'loaded in this window' : 'not loaded in this window');
   parts.push(status.persistedDisabled ? 'disabled in the profile' : 'enabled in the profile');
   if (status.pendingReload) {
-    parts.push('a restart is required to apply the change');
+    parts.push('restart required to apply the change');
   }
   return parts.join(' - ');
 }
@@ -102,20 +102,31 @@ export async function showSwitcher(service: ExtensionSwitcherService): Promise<v
   }
 }
 
-/** Offers to reload or restart VS Code so the change takes effect. */
+/**
+ * Offers to restart VS Code so the change takes effect.
+ *
+ * A window reload is not enough: VS Code caches its storage scopes in the main
+ * process, so the new state is only read when the application starts.
+ */
 export async function promptForRestart(service: ExtensionSwitcherService): Promise<void> {
   const snapshot = service.getSnapshot();
   if (!snapshot.hasPendingChanges) {
     return;
   }
 
-  const reload = 'Reload window';
-  const restart = 'Restart VS Code';
-  const choice = await vscode.window.showWarningMessage('The extension state changed. Restart VS Code to apply it and start with a lighter window.', reload, restart);
+  const pending = snapshot.targets.filter((status) => status.pendingReload);
+  const names = pending.map((status) => status.target.label);
+  const listed = names.length > 3 ? `${names.slice(0, 3).join(', ')} and ${names.length - 3} more` : names.join(', ');
 
-  if (choice === reload) {
-    await vscode.commands.executeCommand('workbench.action.reloadWindow');
-  } else if (choice === restart) {
+  const restart = 'Restart VS Code now';
+  const later = 'Later';
+  const choice = await vscode.window.showWarningMessage(
+    `${listed} will be applied when VS Code starts again. A window reload is not enough: VS Code only reads its extension state at startup.`,
+    restart,
+    later
+  );
+
+  if (choice === restart) {
     await vscode.commands.executeCommand('fastExtensionSwitcher.restart');
   }
 }

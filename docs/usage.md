@@ -12,7 +12,10 @@ The list shows one row per managed extension:
 - the **description** is the extension identifier;
 - the **detail** line tells what VS Code currently does with it: whether it is loaded in the window, whether it is disabled in the profile, and whether a restart is pending.
 
-A checked row means the extension must be enabled. Uncheck a row, press Enter, and the state is written to the VS Code profile storage.
+A checked row means the extension must be enabled.
+The checkbox reflects the **effective state**: an extension you never touched keeps the state VS Code gave it, so `GitHub Copilot Chat` appears unchecked on a fresh profile, exactly like the Extensions view shows it.
+
+Unchecking or checking a row registers an explicit choice, which the extension then enforces at every launch. A row you never touch stays under the control of VS Code.
 
 The bottom of the list holds three actions:
 
@@ -35,14 +38,16 @@ Custom targets declared in `fastExtensionSwitcher.targets` are only kept by the 
 
 ## Restart semantics
 
-The state is written to disk immediately, but VS Code caches its storage scopes: the running instance keeps the old value.
+The state is written to disk immediately, but VS Code reads its extension enablement state when the application starts and caches it in the main process afterwards.
+That is why the extension asks for a **restart of the application**: a window reload is not enough, because the main process keeps serving the old value from its cache.
 
-That is why the extension asks for a restart:
+The prompt offers two choices:
 
-- **Reload window** restarts the renderer. It is the fastest option and is enough for most of the time;
-- **Restart VS Code** relaunches the whole application through the bundled CLI. Use it when a window reload did not pick the change up.
+- **Restart VS Code now**: the application quits and starts again on the same folder, and the change is applied;
+- **Later**: nothing happens, and the status bar entry keeps an orange background until the restart.
 
-The status bar entry shows an orange background as long as a change is pending, and the `Show the current status` command prints the same information in a modal.
+The status bar entry shows `FES <loaded>/<total>` and turns orange as long as a change is pending.
+The `Show the current status` command prints the same information in a modal, with a `restart required` mention on every target whose change is not applied yet.
 
 ## Profiles
 
@@ -63,9 +68,11 @@ Any extension can be added to the list:
 
 The identifier is the one shown in the Extensions view, in the `publisher.name` form. Custom targets belong to the `custom` family and are only enabled by the `Everything` preset.
 
-## Automatic reload
+## Automatic restart
 
-Set `fastExtensionSwitcher.autoReload` to `true` to reload the window as soon as a change is applied, without the confirmation prompt.
+Set `fastExtensionSwitcher.autoRestart` to `true` to restart VS Code as soon as a change is applied, without the confirmation prompt.
+
+The application is quit and started again on the same folder, so the unsaved work is restored by VS Code itself.
 
 ## Enforcement at launch
 

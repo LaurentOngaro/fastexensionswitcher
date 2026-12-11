@@ -33,10 +33,14 @@ When the module is missing, `VscodeStorage.open` raises a `StorageAccessError` a
 
 `src/fastexensionswitcher/service.ts` owns the reconciliation between:
 
-- the **remembered state** (`RememberedStateStore`, extension global state, scoped to the VS Code profile);
+- the **remembered state** (`RememberedStateStore`, extension global state, scoped to the VS Code profile): the explicit choices of the user, one entry per target they touched;
 - the **persisted state** (`state.vscdb`, profile scope, owned by VS Code).
 
+A target the user never touched is not written at all, so the defaults of VS Code stay untouched.
+
 `reconcile()` compares them and writes the remembered state back when `enforce` is true. It never removes an entry that is not managed by the extension.
+
+The **pending list** lives with the remembered state: it holds the targets whose change is not applied to the running window yet, which is the only reliable way to say "a restart is required".
 
 ## Logging
 

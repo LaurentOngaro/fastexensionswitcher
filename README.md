@@ -47,7 +47,7 @@ A keyboard shortcut is bound to the switcher: `Ctrl+Alt+Shift+E` (`Cmd+Alt+Shift
 | ----------------------------------------- | ------- | ------------------------------------------------------------------ |
 | `fastExtensionSwitcher.targets`           | `[]`    | Extra extension identifiers (`publisher.name`) to manage           |
 | `fastExtensionSwitcher.enforceAtStartup`  | `true`  | Re-apply the remembered state at launch                            |
-| `fastExtensionSwitcher.autoReload`        | `false` | Reload the window automatically after a change                     |
+| `fastExtensionSwitcher.autoRestart`       | `false` | Restart VS Code automatically after a change                       |
 | `fastExtensionSwitcher.showStatusBarItem` | `true`  | Show the status bar entry                                          |
 | `fastExtensionSwitcher.logLevel`          | `info`  | Verbosity of the output channel (`error`, `warn`, `info`, `debug`) |
 
@@ -66,6 +66,9 @@ The extension keeps two views of the truth:
 - the **persisted state**, stored by VS Code, which is what VS Code actually applies at startup.
 
 Both are compared on every snapshot, so the UI can tell you when a restart is required and re-apply your intent when it drifts.
+
+**A restart of the application is required.** VS Code reads its extension enablement state when it starts and caches it in the main process afterwards, so a window reload is not enough.
+The extension detects the mismatch, keeps the status bar entry orange and offers to restart VS Code for you.
 
 Read [docs/architecture.md](docs/architecture.md) for the details and [docs/troubleshooting.md](docs/troubleshooting.md) when something does not behave as expected.
 

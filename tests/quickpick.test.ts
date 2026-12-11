@@ -31,12 +31,17 @@ describe('describeStatus', () => {
 
   it('mentions the pending restart', () => {
     const text = describeStatus(buildSnapshot({ pendingReload: true }).targets[0]);
-    expect(text).toContain('a restart is required');
+    expect(text).toContain('restart required');
   });
 
   it('reports a disabled extension in the profile', () => {
     const text = describeStatus(buildSnapshot({ desiredEnabled: false, persistedDisabled: true }).targets[0]);
     expect(text).toContain('disabled in the profile');
+  });
+
+  it('reports an extension that is not loaded', () => {
+    const text = describeStatus(buildSnapshot({ runtimeActive: false }).targets[0]);
+    expect(text).toContain('not loaded in this window');
   });
 });
 

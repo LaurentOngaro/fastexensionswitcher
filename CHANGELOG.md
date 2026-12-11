@@ -6,6 +6,22 @@
 > This file must not contains internal audit-trail labels (`FEAT\d+`, `STU\d+`, `BUG\d+`, `SEC\d+`, `AFF\d+`, `REC\d+`, etc.).
 > Tests results are not mentioned anymore because each release is tested on the CI pipeline and fail tests block the release.
 
+## 0.1.1
+
+### Fixed
+
+- **The restart prompt never appeared.** The pending state was computed by comparing the remembered state with the persisted state. Right after a change, the two are identical by construction, so the extension believed everything was applied and stayed silent. The comparison now uses the state of the running window: a restart is required as soon as the window contradicts the intent. This is the bug that made the unchecked extensions look like they had been applied while they were still loaded.
+- **A window reload was offered as a remedy.** It does not work: VS Code caches its storage scopes in the main process, so the new state is only read when the application starts. The prompt now offers the application restart only, and the status bar entry stays orange until the change is really applied.
+- **The Extension Development Host could die at startup.** The development host shares the `--user-data-dir` of the running VS Code, so both processes opened the same `state.vscdb` and fought over its lock. The default launch configuration now isolates the development host in a dedicated `.dev/` folder, and the `watch` task no longer deletes the compiled output while a development host is starting.
+
+- **The detail line of the switcher is explicit**: `loaded in this window`, `enabled in the profile` and `restart required to apply the change`.
+
+### Changed
+
+- **The extensions VS Code disables by default are left alone.** The remembered state used to be a flat list of disabled identifiers, which meant "everything not in the list is enabled". On a fresh profile, VS Code disables `github.copilot-chat` by default, so the extension enabled it as soon as it was installed. The remembered state now holds the **explicit choices** of the user, and a target the user never touched keeps the state VS Code gave it. The state of the 0.1.0 release is migrated automatically.
+- **The `fastExtensionSwitcher.autoReload` setting is renamed `fastExtensionSwitcher.autoRestart`.** A window reload cannot apply an extension state change, so the automatic behavior now restarts the application.
+- **The relaunch helper waits for the current process to exit** before starting VS Code again, so two instances can never run at the same time. It can be cancelled when the user picks `Later`.
+
 ## 0.1.0
 
 ### Added

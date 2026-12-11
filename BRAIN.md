@@ -45,33 +45,62 @@ The extension reads and writes the `ItemTable` row directly, with the same upser
 `src/fastexensionswitcher/vscode-storage.ts` is the only module allowed to know the schema, the storage key and the file location.
 See [`docs/agent-instructions/storage.md`](docs/agent-instructions/storage.md) for the rules.
 
-## 4. The two states and the reconciliation
+## 4. The states and the reconciliation
 
-| State      | Location               | Owner          | Role                                        |
-| ---------- | ---------------------- | -------------- | ------------------------------------------- |
-| Remembered | Extension global state | This extension | The intent of the user, per VS Code profile |
-| Persisted  | `state.vscdb`          | VS Code        | What VS Code applies at the next start      |
-| Runtime    | `vscode.extensions`    | VS Code        | What is loaded in the current window        |
+| State      | Location               | Owner          | Role                                                  |
+| ---------- | ---------------------- | -------------- | ----------------------------------------------------- |
+| Remembered | Extension global state | This extension | The explicit choices of the user, per VS Code profile |
+| Persisted  | `state.vscdb`          | VS Code        | What VS Code applies at the next start                |
+| Runtime    | `vscode.extensions`    | VS Code        | What is loaded in the current window                  |
 
-The remembered state is the source of truth.
+The remembered state holds the **explicit choices**, not a flat list of disabled identifiers.
+
+A flat list means "everything not in the list is enabled", and VS Code ships `github.copilot-chat` disabled by default: the 0.1.0 release therefore enabled Copilot Chat as soon as it was installed, on a fresh profile.
+With explicit choices, a target the user never touched keeps the state VS Code gave it, and the reconciliation writes nothing at all until the user expresses a choice.
+
+The state of the 0.1.0 release is migrated on read: a flat `disabled` list becomes a set of explicit `disabled` choices.
+
+The remembered state is the source of truth for the targets the user touched.
 The extension reconciles it into the persisted state at every launch, which closes the drift in both directions.
 An extension disabled by hand is disabled again, and an extension enabled by hand is disabled again.
 
-Reconciliation is skipped when `fastExtensionSwitcher.enforceAtStartup` is `false`, and only the managed identifiers are ever rewritten.
+Reconciliation is skipped when `fastExtensionSwitcher.enforceAtStartup` is `false`, and only the identifiers the user decided about are ever rewritten.
 
-## 5. A restart is required
+## 5. A restart of the application is required
 
-VS Code caches the storage scopes in the renderer.
-A write to `state.vscdb` is therefore invisible to the running instance, and a window reload does not necessarily re-read the scopes.
+VS Code caches the storage scopes in the **main process**, not only in the renderer: both own a `CachedSQLiteStorageDatabase` in VS Code 1.149.0.
+The main process serves the values from its own cache, so a window reload keeps the old values.
 
-This is a known limitation, documented by the VS Code team in [microsoft/vscode#151985](https://github.com/microsoft/vscode/issues/151985).
-Writing the database directly is not supported, and the database no longer reloads per window.
+Consequences, verified empirically on a throwaway profile:
+
+- an application restart **does** apply the change: an extension written in the disabled list is not activated at the next start;
+- a window reload **does not** apply it.
+
+The extension therefore only offers the application restart, and the `autoReload` setting of the 0.1.0 release was renamed `autoRestart` in 0.1.1.
 
 The extension compensates on three levels:
 
 1. it offers a full restart of the application, implemented in `src/fastexensionswitcher/restart.ts`;
 2. it re-applies the remembered state at every activation, so a lost write is self-healing;
-3. it shows the drift in the status bar entry, so the user is never left guessing.
+3. it keeps a **pending list** of the targets whose change is not applied to the running window, so the user is never left guessing.
+
+### The pending list
+
+The pending list is the fourth piece of the model, next to the remembered state, the persisted state and the runtime state.
+
+A target is pending when the running window contradicts the intent: the extension is loaded but must be disabled, or it is disabled in the profile but must be enabled.
+
+The 0.1.0 release compared the remembered state with the **persisted** state instead.
+Right after a change, the two are identical by construction, so the extension believed everything was applied and never asked for a restart.
+This was the bug reported by the user on the 0.1.0 release.
+
+### The Extension Development Host must be isolated
+
+The development host is a separate process that shares the `--user-data-dir` of the running VS Code by default.
+Both processes then open the same `state.vscdb` and compete for its lock, and the development host can die at startup **without any message**: empty log session, no crash in the Windows event log, graceful exit.
+
+The default launch configuration now points `--user-data-dir` to `${workspaceFolder}/.dev/user-data`.
+The `watch` task no longer deletes `out/` either, because the development host can start before the compilation finishes.
 
 ## 6. Target identifiers
 
@@ -109,11 +138,14 @@ The publication follows the same pipeline as AIFlowBridge:
 - both publishers use `--skip-duplicate`, and a manual dispatch on an existing tag rebuilds only the missing artifacts;
 - the repository variables `PUBLISH_VSCODE_MARKETPLACE` and `PUBLISH_OPEN_VSCODE` can disable a store without touching the workflow.
 
-The two tokens live as GitHub Actions secrets and are **write-only**: GitHub never returns their value. They were copied from the AIFlowBridge repository through a one-shot workflow, because both extensions share the same `LaurentOngaro` publisher. The temporary workflow and the temporary GitHub token used for the copy were removed right after.
+The two tokens live as GitHub Actions secrets and are **write-only**: GitHub never returns their value.
+They were copied from the AIFlowBridge repository through a one-shot workflow, because both extensions share the same `LaurentOngaro` publisher.
+The temporary workflow and the temporary GitHub token used for the copy were removed right after.
 
 ### The changelog format is a release constraint
 
-The `Release` workflow extracts the release notes with an `awk` that matches the heading `## <version>`, for example `## 0.1.0`. The Keep a Changelog bracket syntax (`## [0.1.0] - 2026-12-11`) is **not** matched: the notes would come out empty.
+The `Release` workflow extracts the release notes with an `awk` that matches the heading `## <version>`, for example `## 0.1.0`.
+The Keep a Changelog bracket syntax (`## [0.1.0] - 2026-12-11`) is **not** matched: the notes would come out empty.
 
 The changelog therefore uses the AIFlowBridge format: a bare `## <version>` heading, then `### Added`, `### Changed`, `### Removed` subsections, and no `Unreleased` section.
 

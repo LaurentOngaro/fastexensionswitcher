@@ -21,6 +21,12 @@ The first version of the extension is implemented, documented and validated. The
 - [x] Release workflow (`release.yml`) added, mirroring the AIFlowBridge pipeline.
 - [x] The `VSCE_PAT` and `OVSX_PAT` secrets copied from the AIFlowBridge repository through a one-shot workflow (GitHub secrets are write-only), then the temporary workflow and the temporary GitHub token were removed from AIFlowBridge.
 - [x] **Tag `v0.1.0`** published: VS Code Marketplace (`LaurentOngaro.fastexensionswitcher`), Open VSX (`LaurentOngaro/fastexensionswitcher`) and GitHub Release (VSIX attached, notes extracted from the changelog).
+- [x] **0.1.0 bugfixes**, reported by the user right after the release:
+  - the pending state was computed from the remembered state against the persisted state, so the restart prompt never appeared. It is now computed against the state of the running window, through a pending list stored with the remembered state;
+  - the "reload window" remedy was removed: VS Code caches the storage scopes in the main process, so only an application restart applies the change. The setting `autoReload` is renamed `autoRestart`;
+  - the Extension Development Host could die at startup because it shared the `--user-data-dir` of the running VS Code. The default launch configuration now isolates it in `.dev/`, and the `watch` task no longer deletes `out/`;
+  - the relaunch helper now waits for the current process to exit, so two VS Code instances can never run at the same time.
+- [ ] **Tag `v0.1.1`** to publish the bugfixes on the VS Code Marketplace and Open VSX.
 - [x] **Changelog aligned with the release workflow**: the heading format is `## <version>` (AIFlowBridge convention), because the `awk` of the release workflow does not match the bracketed Keep a Changelog syntax. Recorded in `BRAIN.md`, since it is a release constraint and not a cosmetic choice.
 
 ## To do

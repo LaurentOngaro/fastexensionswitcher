@@ -39,16 +39,7 @@ describe('ExtensionSwitcherService', () => {
   it('disables a target and persists it in the VS Code storage', async () => {
     const result = await service.setTargetEnabled('GitHub.copilot', false);
     expect(result.changed).toBe(true);
-    expect(result.requiresRestart).toBe(true);
     expect(readRawValue(dbPath, DISABLED_KEY)).toBe('[{"id":"GitHub.copilot"}]');
-  });
-
-  it('does not report a change when the state is already applied', async () => {
-    const first = await service.setTargetEnabled('GitHub.copilot', false);
-    expect(first.changed).toBe(true);
-    const second = await service.setTargetEnabled('GitHub.copilot', false);
-    expect(second.changed).toBe(false);
-    expect(second.requiresRestart).toBe(false);
   });
 
   it('removes the identifier from the VS Code storage when it is re-enabled', async () => {
@@ -64,15 +55,52 @@ describe('ExtensionSwitcherService', () => {
     expect(raw.map((entry) => entry.id).sort()).toEqual(['kilocode.kilo-code', 'someone.else']);
   });
 
-  it('reports a pending change when the storage does not match the remembered state', async () => {
-    await service.setTargetEnabled('GitHub.copilot', false);
-    writeRawValue(dbPath, DISABLED_KEY, '[]');
+  it('asks for a restart when a loaded extension must be disabled', async () => {
+    mockState.loadedExtensions.add('GitHub.copilot');
+    const result = await service.setTargetEnabled('GitHub.copilot', false);
+    expect(result.requiresRestart).toBe(true);
+
     const snapshot = service.getSnapshot();
     const status = snapshot.targets.find((entry) => entry.target.id === 'GitHub.copilot');
+    expect(status?.runtimeActive).toBe(true);
     expect(status?.desiredEnabled).toBe(false);
-    expect(status?.persistedDisabled).toBe(false);
     expect(status?.pendingReload).toBe(true);
     expect(snapshot.hasPendingChanges).toBe(true);
+  });
+
+  it('asks for a restart when a disabled extension must be enabled', async () => {
+    writeRawValue(dbPath, DISABLED_KEY, '[{"id":"GitHub.copilot"}]');
+    const result = await service.setTargetEnabled('GitHub.copilot', true);
+    expect(result.requiresRestart).toBe(true);
+    expect(service.getSnapshot().hasPendingChanges).toBe(true);
+  });
+
+  it('does not ask for a restart for an extension that is not installed', async () => {
+    const result = await service.setTargetEnabled('GitHub.copilot', false);
+    expect(result.requiresRestart).toBe(false);
+    const snapshot = service.getSnapshot();
+    const status = snapshot.targets.find((entry) => entry.target.id === 'GitHub.copilot');
+    expect(status?.pendingReload).toBe(false);
+    expect(snapshot.hasPendingChanges).toBe(false);
+  });
+
+  it('does not ask for a restart when the runtime already matches the intent', async () => {
+    mockState.loadedExtensions.add('GitHub.copilot');
+    await service.setTargetEnabled('GitHub.copilot', false);
+    mockState.loadedExtensions.clear();
+    const result = await service.reconcile({ enforce: true });
+    expect(result).toBeUndefined();
+    expect(service.getSnapshot().hasPendingChanges).toBe(false);
+  });
+
+  it('keeps the pending list when the runtime still contradicts the intent', async () => {
+    mockState.loadedExtensions.add('GitHub.copilot');
+    await service.setTargetEnabled('GitHub.copilot', false);
+    const result = await service.reconcile({ enforce: true });
+    // The persisted state already matches the intent, so nothing is rewritten.
+    expect(result).toBeUndefined();
+    // The running window still loads the extension, so a restart is required.
+    expect(service.getSnapshot().hasPendingChanges).toBe(true);
   });
 
   it('re-applies the remembered state during the reconciliation', async () => {
@@ -124,5 +152,39 @@ describe('ExtensionSwitcherService', () => {
     const snapshot = service.getSnapshot();
     expect(snapshot.storageAvailable).toBe(false);
     expect(snapshot.hasPendingChanges).toBe(false);
+  });
+
+  it('leaves the VS Code defaults untouched when the user made no choice', async () => {
+    writeRawValue(dbPath, DISABLED_KEY, '[{"id":"github.copilot-chat"}]');
+    const result = await service.reconcile({ enforce: true });
+    expect(result).toBeUndefined();
+    // The default disablement of Copilot Chat is preserved.
+    expect(readRawValue(dbPath, DISABLED_KEY)).toBe('[{"id":"github.copilot-chat"}]');
+  });
+
+  it('reports the effective state of a target the user never touched', () => {
+    writeRawValue(dbPath, DISABLED_KEY, '[{"id":"GitHub.copilot-chat"}]');
+    const snapshot = service.getSnapshot();
+    const status = snapshot.targets.find((entry) => entry.target.id === 'GitHub.copilot-chat');
+    expect(status?.desiredEnabled).toBe(false);
+    expect(status?.persistedDisabled).toBe(true);
+    expect(status?.pendingReload).toBe(false);
+  });
+
+  it('registers an explicit choice when a default-disabled target is enabled', async () => {
+    writeRawValue(dbPath, DISABLED_KEY, '[{"id":"GitHub.copilot-chat"}]');
+    await service.setTargetEnabled('GitHub.copilot-chat', true);
+    const snapshot = service.getSnapshot();
+    const status = snapshot.targets.find((entry) => entry.target.id === 'GitHub.copilot-chat');
+    expect(status?.desiredEnabled).toBe(true);
+    expect(status?.pendingReload).toBe(true);
+  });
+
+  it('does not write anything when the user restores the effective state', async () => {
+    writeRawValue(dbPath, DISABLED_KEY, '[{"id":"GitHub.copilot-chat"}]');
+    await service.setTargetEnabled('GitHub.copilot-chat', true);
+    await service.setTargetEnabled('GitHub.copilot-chat', false);
+    const raw = JSON.parse(readRawValue(dbPath, DISABLED_KEY) ?? '[]') as Array<{ id: string }>;
+    expect(raw.map((entry) => entry.id)).toContain('GitHub.copilot-chat');
   });
 });

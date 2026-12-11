@@ -42,8 +42,10 @@ export interface Preset {
 
 /** The state remembered by the extension, persisted in the extension global state. */
 export interface RememberedState {
-  /** Identifiers of the extensions that must be disabled. */
-  readonly disabled: readonly TargetId[];
+  /** Explicit choices of the user, keyed by normalized identifier. */
+  readonly choices: Readonly<Record<string, boolean>>;
+  /** Identifiers whose change is not applied to the running window yet. */
+  readonly pending: readonly TargetId[];
   /** Epoch milliseconds of the last write. */
   readonly updatedAt: number;
 }
@@ -61,7 +63,7 @@ export interface TargetStatus {
   readonly persistedDisabled: boolean;
   /** `true` when the extension is loaded in the current window. */
   readonly runtimeActive: boolean;
-  /** `true` when the remembered state and the persisted state disagree. */
+  /** `true` when a restart is required for the remembered state to be applied. */
   readonly pendingReload: boolean;
 }
 

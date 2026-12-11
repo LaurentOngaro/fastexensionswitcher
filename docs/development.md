@@ -33,7 +33,17 @@ npm test
 2. Press `F5` to launch the Extension Development Host
 3. A new VS Code window opens with the extension loaded from source
 
-The Development Host uses the profile of the current window. Use the `Run Extension (Current VS Code, Profile Prompt)` launch configuration to pick another profile.
+Three launch configurations are available:
+
+| Configuration                                     | Profile                           | When to use it                                                        |
+| ------------------------------------------------- | --------------------------------- | --------------------------------------------------------------------- |
+| `Run Extension (Isolated Profile)`                | `.dev/user-data` of the project   | The default one: the development host never touches your real profile |
+| `Run Extension (Current VS Code Profile)`         | The profile of the current window | To debug against your real extensions and settings                    |
+| `Run Extension (Current VS Code, Profile Prompt)` | The profile you type              | To debug against a specific profile                                   |
+
+**Always prefer the isolated profile.** The Extension Development Host is a separate process: when it shares the `--user-data-dir` of the running VS Code, both processes open the same `state.vscdb` and compete for its lock, which can make the development host die at startup without any message.
+
+The `watch` task must not delete the compiled output either: the development host can then start before `out/extension.js` exists.
 
 ## Package and install locally
 
@@ -78,7 +88,8 @@ The script computes the pixels by hand and encodes the PNG with the `zlib` modul
 
 ## Publish
 
-The release is automated by the `Release` workflow (`.github/workflows/release.yml`). It is triggered by a version tag and publishes the extension to both stores, then attaches the VSIX to the GitHub Release.
+The release is automated by the `Release` workflow (`.github/workflows/release.yml`).
+It is triggered by a version tag and publishes the extension to both stores, then attaches the VSIX to the GitHub Release.
 
 ```bash
 # 1. Bump the version in package.json, update CHANGELOG.md
@@ -98,7 +109,8 @@ The workflow performs, in order:
 
 Both publishers run with `--skip-duplicate`, so a re-run never overwrites an already published version.
 
-A manual re-run is available for an existing tag: `Actions > Release > Run workflow`, with the tag to release. The tag is never moved, the workflow only rebuilds the missing artifacts and re-attaches them to the same GitHub Release.
+A manual re-run is available for an existing tag: `Actions > Release > Run workflow`, with the tag to release.
+The tag is never moved, the workflow only rebuilds the missing artifacts and re-attaches them to the same GitHub Release.
 
 Two repository variables can disable a store without touching the workflow:
 
@@ -109,7 +121,8 @@ Two repository variables can disable a store without touching the workflow:
 
 ### Credentials
 
-The two personal access tokens are stored as GitHub Actions secrets, `VSCE_PAT` for the VS Code Marketplace and `OVSX_PAT` for Open VSX. They are write-only: GitHub never returns their value, so they cannot be copied by hand.
+The two personal access tokens are stored as GitHub Actions secrets, `VSCE_PAT` for the VS Code Marketplace and `OVSX_PAT` for Open VSX.
+They are write-only: GitHub never returns their value, so they cannot be copied by hand.
 
 Both tokens belong to the `LaurentOngaro` publisher, the same one as AIFlowBridge, so a single token pair covers both extensions. A revoked token breaks both publications.
 

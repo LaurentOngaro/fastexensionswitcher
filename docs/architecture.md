@@ -22,19 +22,34 @@ The `node:sqlite` module is built into the Node.js runtime embedded in VS Code (
 
 ## The two states
 
-| State      | Location                     | Owner          | Purpose                                     |
-| ---------- | ---------------------------- | -------------- | ------------------------------------------- |
-| Remembered | Extension global state       | This extension | The intent of the user, per VS Code profile |
-| Persisted  | `state.vscdb`, profile scope | VS Code        | What VS Code applies at the next start      |
-| Runtime    | `vscode.extensions.all`      | VS Code        | What is loaded in the current window        |
+| State      | Location                     | Owner          | Purpose                                               |
+| ---------- | ---------------------------- | -------------- | ----------------------------------------------------- |
+| Remembered | Extension global state       | This extension | The explicit choices of the user, per VS Code profile |
+| Persisted  | `state.vscdb`, profile scope | VS Code        | What VS Code applies at the next start                |
+| Runtime    | `vscode.extensions.all`      | VS Code        | What is loaded in the current window                  |
+
+The remembered state does **not** hold a flat list of disabled extensions. It holds the explicit choices of the user, one entry per target they touched.
+
+That distinction matters: VS Code ships `github.copilot-chat` disabled by default, and a flat list would mean "everything not in the list is enabled", so the extension would enable it as soon as it was installed.
+With explicit choices, a target the user never touched keeps the state VS Code gave it.
 
 The three are compared on every snapshot:
 
-- `desiredEnabled` comes from the remembered state;
+- `desiredEnabled` comes from the explicit choice, or from the effective state when there is none;
 - `persistedDisabled` comes from the `state.vscdb` payload;
 - `runtimeActive` tells whether the extension is loaded right now.
 
-A target is flagged as `pendingReload` when the remembered state and the persisted state disagree. The status bar entry turns orange and the UI asks for a restart.
+A fourth piece completes the model: the **pending list**, stored with the remembered state.
+It holds the targets whose change is not applied to the running window yet, which is the only reliable way to say "a restart is required".
+
+A target is pending when the running window contradicts the intent:
+
+- the extension is loaded in this window but must be disabled;
+- the extension is disabled in the profile but must be enabled.
+
+An extension that is simply not installed is never pending: it is neither loaded nor listed in the profile storage.
+
+The status bar entry turns orange and the UI asks for a restart as long as the pending list is not empty.
 
 ## Reconciliation at launch
 
@@ -54,12 +69,13 @@ Any other entry of the `extensionsIdentifiers/disabled` payload is preserved unt
 A change is written to the profile storage immediately.
 VS Code caches its storage scopes, so the running instance does not see the new value: the change is applied when the application starts again.
 
-Two shortcuts are offered:
+The extension therefore offers to restart the application, implemented in `src/fastexensionswitcher/restart.ts`.
+The helper spawns a detached Node process that waits for the current instance to exit, then starts the VS Code CLI on the same folder, so two instances never run at the same time.
 
-- **Reload window** (`workbench.action.reloadWindow`), the fastest option, which restarts the renderer;
-- **Restart VS Code**, which relaunches the whole application through the bundled CLI, because a window reload does not necessarily re-read the storage scopes.
+A window reload is not enough: the main process keeps the storage scopes in its own cache and serves the old values to the reloaded renderer.
+This was verified against the VS Code 1.149.0 binaries, where both the renderer and the main process own a `CachedSQLiteStorageDatabase`.
 
-When `fastExtensionSwitcher.autoReload` is enabled, the window is reloaded without asking.
+When `fastExtensionSwitcher.autoRestart` is enabled, the application is restarted without asking.
 
 ## Storage layout
 

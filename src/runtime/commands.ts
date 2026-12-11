@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { logger } from '../logger';
-import { getExtraTargets, isAutoReloadEnabled, isEnforceAtStartupEnabled, isStatusBarItemEnabled } from '../config';
+import { getExtraTargets, isAutoRestartEnabled, isEnforceAtStartupEnabled, isStatusBarItemEnabled } from '../config';
 import { ExtensionSwitcherService } from '../fastexensionswitcher/service';
 import { PRESETS, buildTargets, findTarget } from '../fastexensionswitcher/targets';
 import { restartVsCode } from '../fastexensionswitcher/restart';
@@ -32,8 +32,8 @@ export function registerCommands(service: ExtensionSwitcherService, refreshStatu
         await warnIfStorageUnavailable(service);
         return;
       }
-      if (isAutoReloadEnabled()) {
-        await vscode.commands.executeCommand('workbench.action.reloadWindow');
+      if (isAutoRestartEnabled()) {
+        await restartVsCode();
       } else {
         await promptForRestart(service);
       }
@@ -53,8 +53,8 @@ export function registerCommands(service: ExtensionSwitcherService, refreshStatu
         await warnIfStorageUnavailable(service);
         return;
       }
-      if (isAutoReloadEnabled()) {
-        await vscode.commands.executeCommand('workbench.action.reloadWindow');
+      if (isAutoRestartEnabled()) {
+        await restartVsCode();
       } else {
         await promptForRestart(service);
       }
@@ -135,23 +135,28 @@ async function pickPreset() {
   );
   return picked ? PRESETS.find((preset) => preset.id === picked.presetId) : undefined;
 }
-
 /** Shows the current state as a read-only list. */
 async function showStatus(service: ExtensionSwitcherService): Promise<void> {
   const snapshot = service.getSnapshot();
   const lines = snapshot.targets.map((status) => {
     const state = status.desiredEnabled ? 'enabled' : 'disabled';
-    const applied = status.persistedDisabled === !status.desiredEnabled ? 'applied' : 'pending';
+    const applied = status.pendingReload ? 'restart required' : 'applied';
     return `${status.target.label} (${status.target.id}): ${state} - ${applied}`;
   });
 
-  const storageNote = snapshot.storageAvailable ? 'VS Code profile storage: available' : 'VS Code profile storage: unavailable, the changes cannot be persisted';
+  const storageNote = snapshot.storageAvailable
+    ? 'VS Code profile storage: available'
+    : 'VS Code profile storage: unavailable, the changes cannot be persisted';
 
-  void vscode.window.showInformationMessage(`Fast Extension Switcher\n${lines.join('\n')}\n${storageNote}`, {
-    modal: true,
-  });
+  const pendingNote = snapshot.hasPendingChanges
+    ? 'A restart of VS Code is required to apply the pending changes.'
+    : 'Everything is applied to the running window.';
+
+  void vscode.window.showInformationMessage(
+    `Fast Extension Switcher\n${lines.join('\n')}\n${storageNote}\n${pendingNote}`,
+    { modal: true }
+  );
 }
-
 /** Rebuilds the service with the current settings. */
 export function buildService(context: vscode.ExtensionContext): ExtensionSwitcherService {
   const targets = buildTargets(getExtraTargets());
