@@ -21,6 +21,7 @@ The first version of the extension is implemented, documented and validated. The
 - [x] Release workflow (`release.yml`) added, mirroring the AIFlowBridge pipeline.
 - [x] The `VSCE_PAT` and `OVSX_PAT` secrets copied from the AIFlowBridge repository through a one-shot workflow (GitHub secrets are write-only), then the temporary workflow and the temporary GitHub token were removed from AIFlowBridge.
 - [ ] **Tag `v0.1.0`** to publish the extension on the VS Code Marketplace and Open VSX, and to create the GitHub Release.
+- [x] **Changelog aligned with the release workflow**: the heading format is `## <version>` (AIFlowBridge convention), because the `awk` of the release workflow does not match the bracketed Keep a Changelog syntax. Recorded in `BRAIN.md`, since it is a release constraint and not a cosmetic choice.
 
 ## To do
 

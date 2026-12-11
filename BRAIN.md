@@ -111,6 +111,12 @@ The publication follows the same pipeline as AIFlowBridge:
 
 The two tokens live as GitHub Actions secrets and are **write-only**: GitHub never returns their value. They were copied from the AIFlowBridge repository through a one-shot workflow, because both extensions share the same `LaurentOngaro` publisher. The temporary workflow and the temporary GitHub token used for the copy were removed right after.
 
+### The changelog format is a release constraint
+
+The `Release` workflow extracts the release notes with an `awk` that matches the heading `## <version>`, for example `## 0.1.0`. The Keep a Changelog bracket syntax (`## [0.1.0] - 2026-12-11`) is **not** matched: the notes would come out empty.
+
+The changelog therefore uses the AIFlowBridge format: a bare `## <version>` heading, then `### Added`, `### Changed`, `### Removed` subsections, and no `Unreleased` section.
+
 ## 9. Environments
 
 - Development machine: Windows 11, VS Code 1.149.0 stable, Node.js 26.14.0 for the tooling, Node.js 24.22.3 for the extension host.
