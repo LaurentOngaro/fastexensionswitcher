@@ -12,9 +12,9 @@ _when needed._
 
 _None for now._
 
-### Bugs (next: BUG01)
+### Bugs (next: BUG02)
 
-_None for now._
+- **BUG01 - Named-profile storage mismatch (`FES 4/6` stuck after restart)**: `resolveStateDatabasePath()` writes `extensionsIdentifiers/disabled` to the Default profile `state.vscdb` instead of the active named profile because `ExtensionContext.globalStorageUri` always points to `User/globalStorage/`. Project paused on `0.1.1`; see [ACTION_PLAN.md](ACTION_PLAN.md) for the full diagnosis, VS Code API constraints, and resume options.
 
 ### Documentation (next: DOC01)
 

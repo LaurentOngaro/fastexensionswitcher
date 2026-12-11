@@ -153,3 +153,4 @@ The changelog therefore uses the AIFlowBridge format: a bare `## <version>` head
 
 - Development machine: Windows 11, VS Code 1.149.0 stable, Node.js 26.14.0 for the tooling, Node.js 24.22.3 for the extension host.
 - The user runs many VS Code profiles (Odin, Unity, UE/UEFN, C++/Python, Lua, JavaScript, Godot, ...). The per-profile storage is a first-class concern, not an edge case.
+- **2026-12-11 finding (`globalStorageUri` vs named profiles):** in VS Code, `ExtensionContext.globalState` is stored inside `User/profiles/<profileId>/globalStorage/state.vscdb`, whereas `ExtensionContext.globalStorageUri` always resolves to the root `User/globalStorage/<extensionId>` folder. Deriving `state.vscdb` from `globalStorageUri` therefore writes to the Default profile instead of the active named profile. Project paused on `0.1.1` (see `ACTION_PLAN.md`).
