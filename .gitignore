@@ -1,0 +1,18 @@
+out/
+dist/
+node_modules/
+*.vsix
+.vscode-test/
+.dev/
+.DS_Store
+.env*
+!.env.example
+.kilo/
+.ai/
+firebase-debug.log
+*.log
+
+# Personal private notes (local-only, see _helpers/setup-private.ps1)
+_Private/
+_helpers/docs
+_helpers/archives

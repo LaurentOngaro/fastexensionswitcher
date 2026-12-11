@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Compile, test and type-check
+        run: npm run validate
+
+      - name: Markdown lint
+        run: npx --yes markdownlint-cli2
+
+      - name: Prettier check
+        run: npx --yes prettier --prose-wrap preserve --end-of-line lf --check "**/*.{md,ts,json,jsonc,yml,yaml}"

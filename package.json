@@ -1,0 +1,159 @@
+{
+  "name": "fastexensionswitcher",
+  "displayName": "Fast Extension Switcher - disable/reactivate Copilot, Antigravity, Kilo Code and Vibe in one click",
+  "description": "Disable and reactivate the heavy VS Code AI extensions (GitHub Copilot, Google Antigravity, Kilo Code, Mistral Vibe) from a single command. The state is applied to the active profile, remembered across restarts and reconciled at launch, so VS Code starts light.",
+  "version": "0.1.0",
+  "galleryBanner": {
+    "color": "#0f172a",
+    "theme": "dark"
+  },
+  "qna": "https://github.com/LaurentOngaro/fastexensionswitcher/discussions",
+  "icon": "resources/icon.png",
+  "publisher": "LaurentOngaro",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LaurentOngaro/fastexensionswitcher"
+  },
+  "engines": {
+    "vscode": "^1.116.0"
+  },
+  "categories": [
+    "Other",
+    "Machine Learning"
+  ],
+  "keywords": [
+    "extension",
+    "switcher",
+    "toggle",
+    "disable",
+    "enable",
+    "performance",
+    "startup",
+    "copilot",
+    "antigravity",
+    "kilo-code",
+    "vibe",
+    "profile"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "fastExtensionSwitcher.open",
+        "category": "Fast Extension Switcher",
+        "title": "Open the switcher"
+      },
+      {
+        "command": "fastExtensionSwitcher.toggle",
+        "category": "Fast Extension Switcher",
+        "title": "Toggle a target extension"
+      },
+      {
+        "command": "fastExtensionSwitcher.applyPreset",
+        "category": "Fast Extension Switcher",
+        "title": "Apply a preset"
+      },
+      {
+        "command": "fastExtensionSwitcher.showStatus",
+        "category": "Fast Extension Switcher",
+        "title": "Show the current status"
+      },
+      {
+        "command": "fastExtensionSwitcher.restart",
+        "category": "Fast Extension Switcher",
+        "title": "Restart VS Code to apply the pending changes"
+      },
+      {
+        "command": "fastExtensionSwitcher.sync",
+        "category": "Fast Extension Switcher",
+        "title": "Re-apply the remembered state"
+      },
+      {
+        "command": "fastExtensionSwitcher.showLogs",
+        "category": "Fast Extension Switcher",
+        "title": "Show logs"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "fastExtensionSwitcher.open",
+        "key": "ctrl+alt+shift+e",
+        "mac": "cmd+alt+shift+e"
+      }
+    ],
+    "configuration": {
+      "title": "Fast Extension Switcher",
+      "properties": {
+        "fastExtensionSwitcher.targets": {
+          "type": "array",
+          "default": [],
+          "scope": "application",
+          "markdownDescription": "Extra extension identifiers (`publisher.name`) to manage, on top of the built-in targets."
+        },
+        "fastExtensionSwitcher.enforceAtStartup": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "markdownDescription": "Re-apply the remembered state when VS Code starts. An extension disabled from the Extensions view is disabled again on the next launch."
+        },
+        "fastExtensionSwitcher.autoReload": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "markdownDescription": "Reload the VS Code window automatically after a state change, instead of asking."
+        },
+        "fastExtensionSwitcher.showStatusBarItem": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "markdownDescription": "Show the status bar entry with the number of active targets."
+        },
+        "fastExtensionSwitcher.logLevel": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warn",
+            "info",
+            "debug"
+          ],
+          "default": "info",
+          "scope": "application",
+          "markdownDescription": "Verbosity of the `Fast Extension Switcher` output channel."
+        }
+      }
+    },
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "fastExtensionSwitcher.open",
+          "when": "true"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "prepare": "node _helpers/scripts/install-hooks.js",
+    "clean": "node -e \"require('node:fs').rmSync('out', { recursive: true, force: true })\"",
+    "compile": "npm run clean && tsc -p ./",
+    "watch": "npm run clean && tsc -watch -p ./",
+    "validate": "npm run compile && npm test && npm run typecheck:tests",
+    "package": "npm run validate && vsce package -o dist/",
+    "publish:vscode": "npm run validate && vsce publish",
+    "publish:openvsx": "npm run validate && ovsx publish",
+    "publish:all": "npm run publish:vscode && npm run publish:openvsx",
+    "typecheck:tests": "tsc -p tests/tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^3.0.0",
+    "ovsx": "^1.0.1",
+    "typescript": "^5.7.0",
+    "vitest": "^4.1.10"
+  }
+}

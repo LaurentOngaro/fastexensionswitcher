@@ -1,0 +1,40 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run Extension (Current VS Code)",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": [
+        "--extensionDevelopmentPath=${workspaceFolder}",
+        "${workspaceFolder}"
+      ],
+      "outFiles": [
+        "${workspaceFolder}/out/**/*.js"
+      ],
+      "preLaunchTask": "npm: watch"
+    },
+    {
+      "name": "Run Extension (Current VS Code, Profile Prompt)",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": [
+        "--profile=${input:debugProfileName}",
+        "--extensionDevelopmentPath=${workspaceFolder}",
+        "${workspaceFolder}"
+      ],
+      "outFiles": [
+        "${workspaceFolder}/out/**/*.js"
+      ],
+      "preLaunchTask": "npm: watch"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "debugProfileName",
+      "type": "promptString",
+      "description": "VS Code profile name for Extension Host debug",
+      "default": "FastExtensionSwitcher Debug"
+    }
+  ]
+}

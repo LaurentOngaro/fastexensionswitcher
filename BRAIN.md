@@ -1,0 +1,106 @@
+# BRAIN
+
+> Long-term project memory. Read it before starting any task, and update it before every commit.
+
+## 1. Project intent
+
+Fast Extension Switcher is a VS Code extension that disables and reactivates the heavy AI extensions of the user.
+The managed extensions are GitHub Copilot, Google Antigravity, Kilo Code and Mistral Vibe.
+
+The user goal is twofold:
+
+- **avoid loading them uselessly at VS Code startup**;
+- **reactivate quickly what is actually needed**.
+
+The second point is why the state is _remembered_ rather than merely _applied_: the extension keeps the intent of the user and re-applies it at every launch.
+
+## 2. The critical finding: VS Code has no enablement API
+
+This was researched exhaustively against the VS Code 1.149.0 binaries installed on the development machine.
+The conclusions are stable and must not be re-litigated without a new VS Code release.
+
+| Question                                                                                 | Answer                                                                                                                                                      |
+| ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Is there a public API to disable an extension?                                           | No. [microsoft/vscode#15466](https://github.com/microsoft/vscode/issues/15466) was closed as "we do not plan to address it"                                 |
+| Is there a command to enable or disable one extension?                                   | No. The request [microsoft/vscode#201672](https://github.com/microsoft/vscode/issues/201672) was closed as out-of-scope in December 2025                    |
+| Do the internal actions `extensions.enableGlobally` / `extensions.disableGlobally` help? | No. They are `Action2` instances used by the extension editor, not registered commands, so `executeCommand` cannot reach them                               |
+| Do `workbench.extensions.action.enableAll` / `disableAll` help?                          | No. They are bulk operations over every installed extension                                                                                                 |
+| Can the CLI do it?                                                                       | No. VS Code 1.149 only knows `--disable-extension <ext-id>`, which is a session-only launch flag. The `--enable-extension` option does not exist anymore    |
+| Can the storage be written through the extension API?                                    | No. `MainThreadStorage.$setValue` stores the payload under the extension identifier as the key, so the `extensionsIdentifiers/disabled` key is out of reach |
+
+The **only** durable location of the state is the `extensionsIdentifiers/disabled` key of the PROFILE storage scope.
+VS Code stores it in the `state.vscdb` SQLite file of the active profile.
+
+## 3. The mechanism
+
+`node:sqlite` is built into the Node.js runtime embedded in VS Code. Verified on the development machine:
+
+```text
+node 24.22.3, electron 43.8.13, sqlite 3.54.1 (VS Code 1.149.0)
+```
+
+The `DatabaseSync` class is therefore available in the extension host without any native dependency.
+The extension reads and writes the `ItemTable` row directly, with the same upsert VS Code uses.
+
+`src/fastexensionswitcher/vscode-storage.ts` is the only module allowed to know the schema, the storage key and the file location.
+See [`docs/agent-instructions/storage.md`](docs/agent-instructions/storage.md) for the rules.
+
+## 4. The two states and the reconciliation
+
+| State      | Location               | Owner          | Role                                        |
+| ---------- | ---------------------- | -------------- | ------------------------------------------- |
+| Remembered | Extension global state | This extension | The intent of the user, per VS Code profile |
+| Persisted  | `state.vscdb`          | VS Code        | What VS Code applies at the next start      |
+| Runtime    | `vscode.extensions`    | VS Code        | What is loaded in the current window        |
+
+The remembered state is the source of truth.
+The extension reconciles it into the persisted state at every launch, which closes the drift in both directions.
+An extension disabled by hand is disabled again, and an extension enabled by hand is disabled again.
+
+Reconciliation is skipped when `fastExtensionSwitcher.enforceAtStartup` is `false`, and only the managed identifiers are ever rewritten.
+
+## 5. A restart is required
+
+VS Code caches the storage scopes in the renderer.
+A write to `state.vscdb` is therefore invisible to the running instance, and a window reload does not necessarily re-read the scopes.
+
+This is a known limitation, documented by the VS Code team in [microsoft/vscode#151985](https://github.com/microsoft/vscode/issues/151985).
+Writing the database directly is not supported, and the database no longer reloads per window.
+
+The extension compensates on three levels:
+
+1. it offers a full restart of the application, implemented in `src/fastexensionswitcher/restart.ts`;
+2. it re-applies the remembered state at every activation, so a lost write is self-healing;
+3. it shows the drift in the status bar entry, so the user is never left guessing.
+
+## 6. Target identifiers
+
+The identifiers were read from the installed extensions of the development machine, not guessed:
+
+| Family        | Identifier                       | Display name            |
+| ------------- | -------------------------------- | ----------------------- |
+| `copilot`     | `GitHub.copilot`                 | GitHub Copilot          |
+| `copilot`     | `GitHub.copilot-chat`            | GitHub Copilot Chat     |
+| `copilot`     | `GitHub.copilot-language-server` | Copilot Language Server |
+| `antigravity` | `google.google-antigravity`      | Google Antigravity      |
+| `kilo`        | `kilocode.kilo-code`             | Kilo Code               |
+| `vibe`        | `mistralai.mistral-vibe-code`    | Mistral Vibe            |
+
+The UUID of an installed extension is read from the `extensions.json` registry of the extensions folder.
+It is preserved when the payload is rewritten, otherwise VS Code would no longer match the installed copy.
+
+## 7. Design decisions
+
+| Decision                                     | Rationale                                                                                         |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Write the profile storage directly           | It is the only durable mechanism, and `node:sqlite` removes the native dependency                 |
+| Keep a remembered state                      | It makes the "remember the state at launch" requirement work, and makes a lost write self-healing |
+| Only the profile scope                       | The workspace scope belongs to the `Disable (Workspace)` action of VS Code                        |
+| Preserve the unmanaged entries               | The extension must not fight with the other tools of the user                                     |
+| Restart the application, not only the window | A window reload does not necessarily re-read the storage scopes                                   |
+| No runtime dependency                        | The extension ships nothing but its own code                                                      |
+
+## 8. Environments
+
+- Development machine: Windows 11, VS Code 1.149.0 stable, Node.js 26.14.0 for the tooling, Node.js 24.22.3 for the extension host.
+- The user runs many VS Code profiles (Odin, Unity, UE/UEFN, C++/Python, Lua, JavaScript, Godot, ...). The per-profile storage is a first-class concern, not an edge case.

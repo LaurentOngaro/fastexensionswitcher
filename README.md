@@ -1,0 +1,77 @@
+# Fast Extension Switcher
+
+Disable and reactivate the heavy VS Code AI extensions in one click, and keep VS Code startup light.
+
+GitHub Copilot, Google Antigravity, Kilo Code and Mistral Vibe are heavy extensions: each one adds a language server, a chat participant, an agent runtime and background processes.
+Most of the time they are not needed, but they are still loaded on every VS Code start.
+
+Fast Extension Switcher gives you a single command to turn them on and off, remembers the choice per VS Code profile, and re-applies it at launch.
+
+## Features
+
+- **One command**: `Fast Extension Switcher: Open the switcher` opens a multi-select list. Check the extensions you want, press Enter, done.
+- **Presets**: `Minimal` (everything off), `Copilot only`, `Antigravity only`, `Kilo Code only`, `Mistral Vibe only`, `Everything`.
+- **Remembered per profile**: the state is stored in the VS Code profile, so each of your profiles keeps its own set of active extensions.
+- **Reconciled at launch**: if you disable an extension by hand from the Extensions view, the remembered state is re-applied on the next start.
+- **Status bar entry**: shows how many managed extensions are currently loaded, and warns when a restart is pending.
+- **Extra targets**: add any extension identifier through the `fastExtensionSwitcher.targets` setting.
+
+## Quick start
+
+1. Install the extension (Marketplace, or a local VSIX).
+2. Run `Fast Extension Switcher: Open the switcher` from the Command Palette.
+3. Uncheck the extensions you do not need right now.
+4. Restart VS Code when prompted: the change is applied on the next start.
+
+## Commands
+
+| Command                                                                 | Description                                              |
+| ----------------------------------------------------------------------- | -------------------------------------------------------- |
+| `Fast Extension Switcher: Open the switcher`                            | Multi-select list of the managed extensions              |
+| `Fast Extension Switcher: Toggle a target extension`                    | Toggle a single extension                                |
+| `Fast Extension Switcher: Apply a preset`                               | Apply `Minimal`, `Copilot only`, `Kilo Code only`, ...   |
+| `Fast Extension Switcher: Show the current status`                      | Read-only view of the current state                      |
+| `Fast Extension Switcher: Restart VS Code to apply the pending changes` | Restart the application so the change takes effect       |
+| `Fast Extension Switcher: Re-apply the remembered state`                | Write the remembered state back into the VS Code storage |
+| `Fast Extension Switcher: Show logs`                                    | Open the output channel                                  |
+
+A keyboard shortcut is bound to the switcher: `Ctrl+Alt+Shift+E` (`Cmd+Alt+Shift+E` on macOS).
+
+## Settings
+
+| Setting                                   | Default | Description                                                        |
+| ----------------------------------------- | ------- | ------------------------------------------------------------------ |
+| `fastExtensionSwitcher.targets`           | `[]`    | Extra extension identifiers (`publisher.name`) to manage           |
+| `fastExtensionSwitcher.enforceAtStartup`  | `true`  | Re-apply the remembered state at launch                            |
+| `fastExtensionSwitcher.autoReload`        | `false` | Reload the window automatically after a change                     |
+| `fastExtensionSwitcher.showStatusBarItem` | `true`  | Show the status bar entry                                          |
+| `fastExtensionSwitcher.logLevel`          | `info`  | Verbosity of the output channel (`error`, `warn`, `info`, `debug`) |
+
+## How it works
+
+VS Code exposes no public API to enable or disable another extension.
+The only durable place where that state lives is the `extensionsIdentifiers/disabled` key of the profile storage.
+VS Code persists it in the `state.vscdb` file of the active profile.
+
+Fast Extension Switcher reads and writes that key directly, using the `node:sqlite` module built into the VS Code runtime.
+Nothing is downloaded, no telemetry is collected, and no file outside the VS Code profile folder is touched.
+
+The extension keeps two views of the truth:
+
+- the **remembered state**, stored in the extension global state, which is your intent and survives every restart;
+- the **persisted state**, stored by VS Code, which is what VS Code actually applies at startup.
+
+Both are compared on every snapshot, so the UI can tell you when a restart is required and re-apply your intent when it drifts.
+
+Read [docs/architecture.md](docs/architecture.md) for the details and [docs/troubleshooting.md](docs/troubleshooting.md) when something does not behave as expected.
+
+## Documentation
+
+- [Usage](docs/usage.md)
+- [Architecture](docs/architecture.md)
+- [Development](docs/development.md)
+- [Troubleshooting](docs/troubleshooting.md)
+
+## License
+
+[MIT](LICENSE)

@@ -1,0 +1,38 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "type": "npm",
+      "script": "watch",
+      "problemMatcher": "$tsc-watch",
+      "isBackground": true,
+      "presentation": {
+        "reveal": "silent"
+      },
+      "group": "build"
+    },
+    {
+      "label": "Package VSIX",
+      "type": "shell",
+      "command": "npm",
+      "args": [
+        "run",
+        "package"
+      ],
+      "group": "build",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "debugProfileName",
+      "type": "promptString",
+      "description": "VS Code profile name for Extension Host debug",
+      "default": "FastExtensionSwitcher Debug"
+    }
+  ]
+}

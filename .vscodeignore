@@ -1,0 +1,38 @@
+.vscode/**
+.github/**
+.vscode-test/**
+.dev/**
+.kilo/**
+.kilocode/**
+
+dist/**
+src/**
+node_modules/**
+
+out/**/*.map
+out/**/*.d.ts
+out/**/*.d.ts.map
+
+# Development-only payload: never shipped to Marketplace users.
+# `docs/**` is deliberately NOT excluded: it is the end-user documentation
+# that ships with the extension.
+tests/**
+scripts/**
+.githooks/**
+BRAIN.md
+ACTION_PLAN.md
+TODO.md
+
+.nvmrc
+.gitignore
+*.vsix
+AGENTS.md
+tsconfig.json
+vitest.config.mts
+package-lock.json
+.DS_Store
+
+.env*
+!.env.example
+_helpers/**
+_Private/**
