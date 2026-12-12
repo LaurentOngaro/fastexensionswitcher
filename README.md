@@ -4,6 +4,10 @@
 [![Open VSX](https://img.shields.io/badge/Open%20VSX-LaurentOngaro.fastexensionswitcher-blue)](https://open-vsx.org/extension/LaurentOngaro/fastexensionswitcher)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
+> [!WARNING]
+> **Project on hold - not recommended for use in its current state.**
+> On VS Code named profiles and multi-window setups, `0.1.1` writes to the Default profile storage instead of the active named profile, so disabling extensions has no effect across restarts. Because VS Code provides no public API or command to toggle individual extensions and caches storage in the main process across windows, this extension is paused and no longer maintained. Use VS Code's built-in **Disable (Workspace)** action or native **VS Code Profiles** instead. See [ACTION_PLAN.md](ACTION_PLAN.md) and [TODO.md](TODO.md) for the technical diagnosis.
+
 Disable and reactivate the heavy VS Code AI extensions in one click, and keep VS Code startup light.
 
 GitHub Copilot, Google Antigravity, Kilo Code and Mistral Vibe are heavy extensions: each one adds a language server, a chat participant, an agent runtime and background processes.

@@ -4,7 +4,7 @@
 
 ## Status
 
-Project paused on `0.1.1` (2026-12-11). Native VS Code mechanisms (`Disable (Workspace)` in the Extensions view or dedicated VS Code Profiles) are preferred for now over debugging internal VS Code storage workarounds.
+Project paused on `0.1.1` (2026-12-11). Native VS Code mechanisms (`Disable (Workspace)` in the Extensions view or dedicated VS Code Profiles) are preferred for now over debugging internal VS Code storage workarounds. A `[!WARNING]` notice was added to [README.md](README.md) and the extension is slated to be unpublished from VS Code Marketplace and Open VSX.
 
 ## Diagnosis and Resume Notes (2026-12-11)
 
